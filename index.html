@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel CNPJ - 14.745.661/0001-50</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f0f0f;
+    color: #eaeaea;
+    padding: 20px;
+}
+button {
+    background: #ff0055;
+    border: none;
+    padding: 10px 15px;
+    margin: 5px;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+}
+button:hover {
+    background: #ff3366;
+}
+.section {
+    display: none;
+    background: #1a1a1a;
+    padding: 15px;
+    margin-top: 10px;
+    border-left: 4px solid #ff0055;
+}
+pre {
+    white-space: pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 Painel CNPJ – 14.745.661/0001-50</h1>
+
+<button onclick="loadData()">Puxar Dados</button>
+<button onclick="toggle('empresa')">Empresa</button>
+<button onclick="toggle('atividade')">Atividades</button>
+<button onclick="toggle('socios')">Sócios</button>
+<button onclick="toggle('endereco')">Endereço</button>
+<button onclick="toggle('financeiro')">Status & Financeiro</button>
+<button onclick="toggle('raw')">JSON Brutal</button>
+
+<div id="empresa" class="section"></div>
+<div id="atividade" class="section"></div>
+<div id="socios" class="section"></div>
+<div id="endereco" class="section"></div>
+<div id="financeiro" class="section"></div>
+<div id="raw" class="section"></div>
+
+<script>
+const cnpj = "14745661000150";
+
+function toggle(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function loadData() {
+    fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`)
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("empresa").innerHTML = `
+        <h2>🏢 Empresa</h2>
+        <pre>
+Razão Social: ${data.razao_social}
+Nome Fantasia: ${data.nome_fantasia}
+CNPJ: ${data.cnpj}
+Natureza Jurídica: ${data.natureza_juridica}
+Capital Social: R$ ${data.capital_social}
+Porte: ${data.porte}
+        </pre>`;
+
+        document.getElementById("atividade").innerHTML = `
+        <h2>📌 Atividades</h2>
+        <pre>
+Principal:
+${data.cnae_fiscal_descricao}
+
+Secundárias:
+${data.cnaes_secundarios.map(c => "- " + c.descricao).join("\n")}
+        </pre>`;
+
+        document.getElementById("socios").innerHTML = `
+        <h2>👥 Sócios</h2>
+        <pre>
+${data.qsa.map(s => `
+Nome: ${s.nome_socio}
+Qualificação: ${s.qualificacao_socio}
+Entrada: ${s.data_entrada_sociedade}
+`).join("\n")}
+        </pre>`;
+
+        document.getElementById("endereco").innerHTML = `
+        <h2>📍 Endereço</h2>
+        <pre>
+${data.logradouro}, ${data.numero}
+${data.complemento}
+${data.bairro}
+${data.municipio} - ${data.uf}
+CEP: ${data.cep}
+        </pre>`;
+
+        document.getElementById("financeiro").innerHTML = `
+        <h2>💰 Status</h2>
+        <pre>
+Situação: ${data.descricao_situacao_cadastral}
+Data Situação: ${data.data_situacao_cadastral}
+Motivo: ${data.motivo_situacao_cadastral}
+Abertura: ${data.data_inicio_atividade}
+        </pre>`;
+
+        document.getElementById("raw").innerHTML = `
+        <h2>🧠 JSON COMPLETO</h2>
+        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+    })
+    .catch(err => alert("Erro ao puxar dados. API pode ter bloqueado."));
+}
+</script>
+
+</body>
+</html>
